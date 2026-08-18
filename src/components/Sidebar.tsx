@@ -1,24 +1,21 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import {
   Phone,
   Mail,
   Copy,
   Check,
-  Download,
   MapPin,
   Clock,
   Sparkles,
-  ExternalLink,
   Github,
   Linkedin,
   Twitter,
   Bot,
   MessageSquareCode,
-  FileText,
-  Camera
+  FileText
 } from 'lucide-react';
-import { PROFILE_DATA } from '../data/portfolioData';
+import { useProfile } from '../context/ProfileContext';
 import { DefaultAvatarSvg } from './DefaultAvatarSvg';
 
 interface SidebarProps {
@@ -27,42 +24,14 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ onOpenResume, onNavigateToConnect }) => {
+  const { profile, avatarSrc } = useProfile();
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState<string>('');
-  const [avatarSrc, setAvatarSrc] = useState<string>(() => {
-    return localStorage.getItem('custom_portfolio_avatar') || '/image.jpg';
-  });
   const [imageLoadFailed, setImageLoadFailed] = useState<boolean>(false);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    const handleAvatarUpdate = () => {
-      const saved = localStorage.getItem('custom_portfolio_avatar');
-      if (saved) {
-        setAvatarSrc(saved);
-        setImageLoadFailed(false);
-      }
-    };
-    window.addEventListener('avatarUpdated', handleAvatarUpdate);
-    return () => window.removeEventListener('avatarUpdated', handleAvatarUpdate);
-  }, []);
-
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const result = event.target?.result as string;
-        if (result) {
-          localStorage.setItem('custom_portfolio_avatar', result);
-          setAvatarSrc(result);
-          setImageLoadFailed(false);
-          window.dispatchEvent(new Event('avatarUpdated'));
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+    setImageLoadFailed(false);
+  }, [avatarSrc]);
 
   useEffect(() => {
     const updateTime = () => {
@@ -92,39 +61,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenResume, onNavigateToConn
     <aside
       id="portfolio-sidebar"
       aria-label="Profile and contact sidebar"
-      className="w-full lg:w-[290px] xl:w-[320px] flex-shrink-0 flex flex-col gap-4 bg-white border border-[#c5a059]/30 rounded-2xl p-5 shadow-xl shadow-[#c5a059]/5 relative overflow-hidden"
+      className="w-full lg:w-[290px] xl:w-[320px] flex-shrink-0 flex flex-col gap-3.5 bg-white border border-[#c5a059]/30 rounded-2xl p-4 sm:p-5 shadow-xl shadow-[#c5a059]/5 relative overflow-hidden"
     >
       {/* Subtle top champagne gold accent line */}
       <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#c5a059] to-transparent opacity-90" />
 
       {/* 1. Circular Profile Picture */}
-      <div className="flex flex-col items-center pt-2">
-        <input
-          type="file"
-          ref={fileInputRef}
-          onChange={handleFileUpload}
-          accept="image/*"
-          aria-label="Upload profile image"
-          className="hidden"
-        />
-
-        <div className="relative group">
+      <div className="flex flex-col items-center pt-1">
+        <div className="relative">
           {/* Subtle gold glow ring */}
-          <div className="absolute -inset-1 rounded-full bg-[#c5a059]/30 blur-md opacity-70 group-hover:opacity-100 transition duration-500" />
+          <div className="absolute -inset-1 rounded-full bg-[#c5a059]/30 blur-md opacity-70" />
           
           {/* Avatar Container */}
-          <div 
-            onClick={() => fileInputRef.current?.click()}
-            title="Click to change profile picture"
-            className="relative w-32 h-32 rounded-full bg-[#fdfbf7] border-2 border-[#c5a059] group-hover:border-[#b89047] p-1 flex flex-col items-center justify-center text-center transition-all duration-300 shadow-xl overflow-hidden cursor-pointer"
-          >
+          <div className="relative w-32 h-32 rounded-full bg-[#fdfbf7] border-2 border-[#c5a059] p-1 flex flex-col items-center justify-center text-center shadow-xl overflow-hidden">
             {/* User Profile Photo or Default Illustrated Portrait */}
             {!imageLoadFailed && avatarSrc ? (
               <img
                 src={avatarSrc}
-                alt={PROFILE_DATA.name}
+                alt={profile.name}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover rounded-full"
                 onError={() => {
                   setImageLoadFailed(true);
                 }}
@@ -134,17 +90,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenResume, onNavigateToConn
                 <DefaultAvatarSvg className="w-full h-full object-cover" />
               </div>
             )}
-
-            {/* Hover Camera Overlay for Easy Photo Update */}
-            <div className="absolute inset-0 rounded-full bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-1 text-white backdrop-blur-[2px] z-10">
-              <Camera className="w-5 h-5 text-[#f5dfb8]" />
-              <span className="text-[8px] font-mono uppercase tracking-wider text-white">Change</span>
-            </div>
           </div>
 
           {/* Online active beacon */}
           <div
-            title="Available for AI Architecture & Innovation"
+            title="Active on AI Innovation"
             className="absolute bottom-1.5 right-1.5 flex items-center gap-1.5 bg-white border border-[#c5a059] px-2 py-0.5 rounded-full text-[9px] text-[#8c6b23] font-bold shadow-md z-20"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[#b89047] animate-ping" />
@@ -154,32 +104,30 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenResume, onNavigateToConn
         </div>
       </div>
 
-      {/* 2. Name Pill (With refined gold outline accent) */}
-      <motion.div
-        whileHover={{ scale: 1.01 }}
+      {/* 2. Name Pill */}
+      <div
         id="sidebar-name-pill"
-        className="w-full bg-[#fdfbf7] border-2 border-[#c5a059]/70 hover:border-[#b89047] rounded-xl py-2.5 px-4 text-center shadow-[0_2px_10px_rgba(197,160,89,0.12)] transition-all"
+        className="w-full bg-[#fdfbf7] border-2 border-[#c5a059]/70 rounded-xl py-2.5 px-4 text-center shadow-[0_2px_10px_rgba(197,160,89,0.12)]"
       >
         <h1 className="text-base font-serif font-bold tracking-wider text-[#0a0a0a] uppercase">
-          {PROFILE_DATA.name}
+          {profile.name}
         </h1>
-      </motion.div>
+      </div>
 
       {/* 3. Title / Role Pill */}
-      <motion.div
-        whileHover={{ scale: 1.01 }}
+      <div
         id="sidebar-title-pill"
-        className="w-full bg-[#f8f6f0] border border-[#e8dfcf] hover:border-[#c5a059]/50 rounded-xl py-2 px-3 text-center transition-all"
+        className="w-full bg-[#f8f6f0] border border-[#e8dfcf] rounded-xl py-2 px-3 text-center"
       >
         <p className="text-[10px] font-bold tracking-[0.25em] text-[#8c6b23] uppercase">
-          {PROFILE_DATA.title}
+          {profile.title}
         </p>
-      </motion.div>
+      </div>
 
       {/* 4. Contact Information Card */}
       <div
         id="sidebar-contact-card"
-        className="w-full bg-[#faf8f2] border border-[#e8dfcf] rounded-xl p-3 text-xs text-[#0a0a0a] space-y-2.5 shadow-sm"
+        className="w-full bg-[#faf8f2] border border-[#e8dfcf] rounded-xl p-3 text-xs text-[#0a0a0a] space-y-2.5 shadow-xs"
       >
         {/* Phone row */}
         <div className="flex items-start justify-between gap-2 group">
@@ -190,16 +138,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenResume, onNavigateToConn
                 Phone no:
               </span>
               <a
-                href={`tel:${PROFILE_DATA.phone.replace(/\s+/g, '')}`}
+                href={`tel:${profile.phone.replace(/\s+/g, '')}`}
                 className="font-mono text-[#0a0a0a] hover:text-[#b89047] transition-colors font-bold break-all text-[11px]"
               >
-                {PROFILE_DATA.phone}
+                {profile.phone}
               </a>
             </div>
           </div>
           <button
             id="copy-phone-btn"
-            onClick={() => handleCopy(PROFILE_DATA.phone, 'phone')}
+            onClick={() => handleCopy(profile.phone, 'phone')}
             title="Copy phone number"
             aria-label="Copy phone number"
             className="p-1.5 rounded-lg bg-white hover:bg-[#f5eedf] text-[#555555] hover:text-[#0a0a0a] border border-[#e8dfcf] transition-all flex-shrink-0 cursor-pointer shadow-xs"
@@ -223,16 +171,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenResume, onNavigateToConn
                 Email id:
               </span>
               <a
-                href={`mailto:${PROFILE_DATA.email}`}
+                href={`mailto:${profile.email}`}
                 className="font-mono text-[#0a0a0a] hover:text-[#b89047] transition-colors font-bold break-all text-[11px]"
               >
-                {PROFILE_DATA.email}
+                {profile.email}
               </a>
             </div>
           </div>
           <button
             id="copy-email-btn"
-            onClick={() => handleCopy(PROFILE_DATA.email, 'email')}
+            onClick={() => handleCopy(profile.email, 'email')}
             title="Copy email address"
             aria-label="Copy email address"
             className="p-1.5 rounded-lg bg-white hover:bg-[#f5eedf] text-[#555555] hover:text-[#0a0a0a] border border-[#e8dfcf] transition-all flex-shrink-0 cursor-pointer shadow-xs"
@@ -251,7 +199,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenResume, onNavigateToConn
         <div className="flex items-center justify-between text-[10px] text-[#555555] pt-0.5">
           <div className="flex items-center gap-1.5">
             <MapPin className="w-3 h-3 text-[#b89047]" />
-            <span className="text-[#333333] font-medium">India</span>
+            <span className="text-[#333333] font-medium">{profile.location || 'India'}</span>
           </div>
           <div className="flex items-center gap-1.5 font-mono text-[#333333]">
             <Clock className="w-3 h-3 text-[#b89047]" />
@@ -261,7 +209,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenResume, onNavigateToConn
       </div>
 
       {/* 5. Quick Actions */}
-      <div className="flex flex-col gap-2 pt-1">
+      <div className="flex flex-col gap-2 pt-0.5">
         <button
           id="sidebar-resume-btn"
           onClick={onOpenResume}

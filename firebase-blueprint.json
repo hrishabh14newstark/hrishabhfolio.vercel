@@ -1,29 +1,65 @@
 {
   "entities": {
     "Inquiry": {
-      "collection": "inquiries",
-      "fields": {
-        "name": { "type": "string", "required": true },
-        "email": { "type": "string", "required": true },
-        "topic": { "type": "string", "required": true },
-        "message": { "type": "string", "required": true },
-        "userId": { "type": "string", "required": true },
-        "status": { "type": "string", "required": true },
-        "createdAt": { "type": "timestamp", "required": true }
-      }
+      "title": "Inquiry",
+      "description": "Contact form submissions and inquiries",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "topic": { "type": "string" },
+        "message": { "type": "string" },
+        "userId": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "message"]
     },
     "Endorsement": {
-      "collection": "endorsements",
-      "fields": {
-        "name": { "type": "string", "required": true },
-        "role": { "type": "string", "required": true },
-        "company": { "type": "string", "required": false },
-        "relationship": { "type": "string", "required": true },
-        "note": { "type": "string", "required": true },
-        "rating": { "type": "number", "required": true },
-        "userId": { "type": "string", "required": true },
-        "createdAt": { "type": "timestamp", "required": true }
+      "title": "Endorsement",
+      "description": "Visitor and collaborator guestbook endorsements",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "company": { "type": "string" },
+        "relationship": { "type": "string" },
+        "note": { "type": "string" },
+        "rating": { "type": "number" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "note"]
+    },
+    "Profile": {
+      "title": "Profile",
+      "description": "Persistent portfolio profile details and avatar image",
+      "type": "object",
+      "properties": {
+        "avatarUrl": { "type": "string" },
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "bio": { "type": "string" },
+        "summary": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "location": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       }
+    }
+  },
+  "firestore": {
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "User inquiries submitted through contact form"
+    },
+    "/endorsements/{endorsementId}": {
+      "schema": { "$ref": "#/entities/Endorsement" },
+      "description": "Visitor recommendations and guestbook"
+    },
+    "/profile/{profileId}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Global persistent profile information and avatar image"
     }
   }
 }

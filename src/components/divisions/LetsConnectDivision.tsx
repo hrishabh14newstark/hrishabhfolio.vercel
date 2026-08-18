@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { DivisionWrapper } from './DivisionWrapper';
-import { PROFILE_DATA } from '../../data/portfolioData';
+import { useProfile } from '../../context/ProfileContext';
 import { 
   Mail, 
   Phone, 
@@ -25,6 +25,7 @@ import {
 } from '../../lib/firebase';
 
 export const LetsConnectDivision: React.FC = () => {
+  const { profile } = useProfile();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -89,7 +90,7 @@ export const LetsConnectDivision: React.FC = () => {
       });
       setSavedToDb(true);
     } catch (err) {
-      console.warn('Firestore backup failed:', err);
+      console.warn('Firestore backup note:', err);
     } finally {
       setIsSaving(false);
     }
@@ -104,9 +105,9 @@ export const LetsConnectDivision: React.FC = () => {
     // Also prepare mailto link for direct sending fallback
     const subject = encodeURIComponent(`[${formData.topic}] Connection from ${formData.name}`);
     const body = encodeURIComponent(
-      `Hi Hrishabh,\n\nName: ${formData.name}\nEmail: ${formData.email}\nTopic: ${formData.topic}\n\nMessage:\n${formData.message}\n\nBest regards,\n${formData.name}`
+      `Hi ${profile.name},\n\nName: ${formData.name}\nEmail: ${formData.email}\nTopic: ${formData.topic}\n\nMessage:\n${formData.message}\n\nBest regards,\n${formData.name}`
     );
-    window.location.href = `mailto:${PROFILE_DATA.email}?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
   };
 
   const handleEndorsementSubmit = async (e: React.FormEvent) => {
@@ -155,12 +156,12 @@ export const LetsConnectDivision: React.FC = () => {
     const vcard = `BEGIN:VCARD
 VERSION:3.0
 N:Kumar;Hrishabh;;;
-FN:Hrishabh Kumar
+FN:${profile.name}
 ORG:Synthetix Edge AI
-TITLE:Entrepreneur | AI Engineer
-TEL;TYPE=CELL:${PROFILE_DATA.phone}
-EMAIL:${PROFILE_DATA.email}
-ADR;TYPE=WORK:;;Bangalore;Karnataka;;India
+TITLE:${profile.title}
+TEL;TYPE=CELL:${profile.phone}
+EMAIL:${profile.email}
+ADR;TYPE=WORK:;;${profile.location};;;India
 NOTE:Founding Engineer specializing in Autonomous Multi-Agent AI, LLM Architectures, and Edge Computing.
 END:VCARD`;
 
@@ -168,7 +169,7 @@ END:VCARD`;
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', 'Hrishabh_Kumar_Contact.vcf');
+    link.setAttribute('download', `${profile.name.replace(/\s+/g, '_')}_Contact.vcf`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -203,15 +204,15 @@ END:VCARD`;
                       Phone (Direct / WhatsApp)
                     </span>
                     <a
-                      href={`tel:${PROFILE_DATA.phone.replace(/\s+/g, '')}`}
+                      href={`tel:${profile.phone.replace(/\s+/g, '')}`}
                       className="text-xs font-mono font-bold text-[#0a0a0a] hover:text-[#b89047] transition-colors truncate block"
                     >
-                      {PROFILE_DATA.phone}
+                      {profile.phone}
                     </a>
                   </div>
                 </div>
                 <button
-                  onClick={() => handleCopy(PROFILE_DATA.phone, 'phone')}
+                  onClick={() => handleCopy(profile.phone, 'phone')}
                   className="p-1.5 rounded-lg bg-[#faf8f2] hover:bg-[#f5eedf] text-[#555555] hover:text-[#0a0a0a] border border-[#e8dfcf] transition-colors cursor-pointer shadow-xs"
                   title="Copy phone"
                 >
@@ -234,15 +235,15 @@ END:VCARD`;
                       Email Address
                     </span>
                     <a
-                      href={`mailto:${PROFILE_DATA.email}`}
+                      href={`mailto:${profile.email}`}
                       className="text-xs font-mono font-bold text-[#0a0a0a] hover:text-[#b89047] transition-colors truncate block"
                     >
-                      {PROFILE_DATA.email}
+                      {profile.email}
                     </a>
                   </div>
                 </div>
                 <button
-                  onClick={() => handleCopy(PROFILE_DATA.email, 'email')}
+                  onClick={() => handleCopy(profile.email, 'email')}
                   className="p-1.5 rounded-lg bg-[#faf8f2] hover:bg-[#f5eedf] text-[#555555] hover:text-[#0a0a0a] border border-[#e8dfcf] transition-colors cursor-pointer shadow-xs"
                   title="Copy email"
                 >
@@ -374,7 +375,7 @@ END:VCARD`;
                   </div>
                   <p className="text-[11px] text-[#555555]">
                     Your message has been securely recorded. If mail client did not open automatically, you can also write directly to{' '}
-                    <span className="font-mono text-[#0a0a0a] font-bold underline">{PROFILE_DATA.email}</span>.
+                    <span className="font-mono text-[#0a0a0a] font-bold underline">{profile.email}</span>.
                   </p>
                 </div>
               )}

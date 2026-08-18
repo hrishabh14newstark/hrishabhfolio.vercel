@@ -1,10 +1,12 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { DivisionWrapper } from './DivisionWrapper';
-import { PROFILE_DATA } from '../../data/portfolioData';
-import { Sparkles, Brain, Cpu, Zap, Rocket, Terminal, ShieldCheck } from 'lucide-react';
+import { Sparkles, Brain, Cpu, Rocket, Terminal, ShieldCheck } from 'lucide-react';
+import { useProfile } from '../../context/ProfileContext';
 
 export const AboutDivision: React.FC = () => {
+  const { profile } = useProfile();
+
   const pillars = [
     {
       title: 'Autonomous Multi-Agent Swarms',
@@ -45,19 +47,19 @@ export const AboutDivision: React.FC = () => {
         <div className="p-4 md:p-5 rounded-xl bg-[#faf8f2] border border-[#e8dfcf] shadow-xs relative overflow-hidden">
           <div className="flex items-center gap-2 text-[#8c6b23] text-[10px] font-bold uppercase tracking-[0.25em] mb-2 font-mono">
             <Sparkles className="w-3.5 h-3.5 text-[#b89047]" />
-            <span>AI Engineer & Tech Entrepreneur</span>
+            <span>{profile.title || 'AI Engineer & Tech Entrepreneur'}</span>
           </div>
           <p className="text-[#0a0a0a] text-sm md:text-base leading-relaxed mb-2 font-medium">
-            {PROFILE_DATA.bio}
+            {profile.bio}
           </p>
           <p className="text-[#444444] text-xs md:text-sm leading-relaxed font-normal">
-            {PROFILE_DATA.summary}
+            {profile.summary}
           </p>
         </div>
 
         {/* 4 Metric Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {PROFILE_DATA.metrics.map((m, idx) => (
+          {profile.metrics.map((m, idx) => (
             <motion.div
               key={idx}
               whileHover={{ y: -2 }}

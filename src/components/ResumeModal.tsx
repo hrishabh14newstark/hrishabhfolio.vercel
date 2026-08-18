@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { PROFILE_DATA, ACADEMIC_DATA, EXPERIENCE_DATA, SKILLS_DATA } from '../data/portfolioData';
+import { ACADEMIC_DATA, EXPERIENCE_DATA, SKILLS_DATA } from '../data/portfolioData';
 import { X, Printer, Mail, Phone, MapPin } from 'lucide-react';
+import { useProfile } from '../context/ProfileContext';
 import { DefaultAvatarSvg } from './DefaultAvatarSvg';
 
 interface ResumeModalProps {
@@ -10,22 +11,12 @@ interface ResumeModalProps {
 }
 
 export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => {
-  const [avatarSrc, setAvatarSrc] = useState<string>(() => {
-    return localStorage.getItem('custom_portfolio_avatar') || '/image.jpg';
-  });
+  const { profile, avatarSrc } = useProfile();
   const [imageLoadFailed, setImageLoadFailed] = useState<boolean>(false);
 
   useEffect(() => {
-    const handleAvatarUpdate = () => {
-      const saved = localStorage.getItem('custom_portfolio_avatar');
-      if (saved) {
-        setAvatarSrc(saved);
-        setImageLoadFailed(false);
-      }
-    };
-    window.addEventListener('avatarUpdated', handleAvatarUpdate);
-    return () => window.removeEventListener('avatarUpdated', handleAvatarUpdate);
-  }, []);
+    setImageLoadFailed(false);
+  }, [avatarSrc]);
 
   if (!isOpen) return null;
 
@@ -47,7 +38,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-[#b89047]" />
               <h3 className="text-xs font-mono font-bold text-[#0a0a0a] uppercase tracking-[0.2em]">
-                Curriculum Vitae — {PROFILE_DATA.name}
+                Curriculum Vitae — {profile.name}
               </h3>
             </div>
 
@@ -78,7 +69,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
                     {!imageLoadFailed && avatarSrc ? (
                       <img
                         src={avatarSrc}
-                        alt={PROFILE_DATA.name}
+                        alt={profile.name}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover rounded-full"
                         onError={() => setImageLoadFailed(true)}
@@ -89,10 +80,10 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
                   </div>
                   <div>
                     <h1 className="text-xl md:text-2xl font-serif font-bold tracking-wider text-[#0a0a0a] print:text-black uppercase">
-                      {PROFILE_DATA.name}
+                      {profile.name}
                     </h1>
                     <p className="text-xs font-bold text-[#8c6b23] print:text-zinc-800 tracking-[0.2em] uppercase mt-0.5">
-                      {PROFILE_DATA.title}
+                      {profile.title}
                     </p>
                   </div>
                 </div>
@@ -100,21 +91,21 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
                 <div className="text-xs font-mono text-[#444444] print:text-zinc-700 space-y-1 sm:text-right">
                   <div className="flex sm:justify-end items-center gap-1.5">
                     <Phone className="w-3 h-3 text-[#b89047] print:text-zinc-700" />
-                    <span>{PROFILE_DATA.phone}</span>
+                    <span>{profile.phone}</span>
                   </div>
                   <div className="flex sm:justify-end items-center gap-1.5">
                     <Mail className="w-3 h-3 text-[#b89047] print:text-zinc-700" />
-                    <span>{PROFILE_DATA.email}</span>
+                    <span>{profile.email}</span>
                   </div>
                   <div className="flex sm:justify-end items-center gap-1.5">
                     <MapPin className="w-3 h-3 text-[#b89047] print:text-zinc-700" />
-                    <span>{PROFILE_DATA.location}</span>
+                    <span>{profile.location}</span>
                   </div>
                 </div>
               </div>
 
               <p className="text-xs text-[#444444] print:text-zinc-700 leading-relaxed pt-2 font-normal">
-                {PROFILE_DATA.bio} {PROFILE_DATA.summary}
+                {profile.bio} {profile.summary}
               </p>
             </div>
 
