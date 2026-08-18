@@ -1,0 +1,29 @@
+{
+  "entities": {
+    "Inquiry": {
+      "collection": "inquiries",
+      "fields": {
+        "name": { "type": "string", "required": true },
+        "email": { "type": "string", "required": true },
+        "topic": { "type": "string", "required": true },
+        "message": { "type": "string", "required": true },
+        "userId": { "type": "string", "required": true },
+        "status": { "type": "string", "required": true },
+        "createdAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "Endorsement": {
+      "collection": "endorsements",
+      "fields": {
+        "name": { "type": "string", "required": true },
+        "role": { "type": "string", "required": true },
+        "company": { "type": "string", "required": false },
+        "relationship": { "type": "string", "required": true },
+        "note": { "type": "string", "required": true },
+        "rating": { "type": "number", "required": true },
+        "userId": { "type": "string", "required": true },
+        "createdAt": { "type": "timestamp", "required": true }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Inquiries collection (Contact Form submissions)
+    match /inquiries/{inquiryId} {
+      // Anyone (including anonymous users) can submit a message
+      allow create: if request.auth != null &&
+        request.resource.data.name is string &&
+        request.resource.data.email is string &&
+        request.resource.data.message is string;
+      
+      // Only the sender or admin can read their inquiry
+      allow read: if request.auth != null && (
+        resource.data.userId == request.auth.uid ||
+        request.auth.token.email == "krhrishabh14@gmail.com"
+      );
+      
+      allow update, delete: if false;
+    }
+
+    // Endorsements & Guestbook collection
+    match /endorsements/{endorsementId} {
+      // Anyone can read approved endorsements
+      allow read: if true;
+      
+      // Authenticated/anonymous visitors can submit endorsements
+      allow create: if request.auth != null &&
+        request.resource.data.name is string &&
+        request.resource.data.note is string;
+        
+      allow update, delete: if false;
+    }
+
+    // Fallback: deny all others by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
