@@ -59,7 +59,7 @@ export const ACADEMIC_DATA: AcademicItem[] = [
   {
     id: 'btech-ece-ai',
     degree: 'B.Tech in Electronics & Communication Engineering (Specialization in AI & Signal Systems)',
-    institution: 'Institute of Engineering & Technology',
+    institution: 'Dr. A.P.J. Abdul Kalam Technical University',
     period: '2020 – 2024',
     grade: '8.8 / 10.0 CGPA (First Class with Distinction)',
     location: 'India',

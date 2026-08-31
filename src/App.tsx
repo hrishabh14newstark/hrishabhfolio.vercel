@@ -93,7 +93,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fbfbf9] text-[#0a0a0a] relative font-['Plus_Jakarta_Sans',sans-serif] selection:bg-[#c5a059]/25 selection:text-[#684c10]">
+    <div className="min-h-screen bg-[#fbfbf9] dark:bg-[#070707] text-[#0a0a0a] dark:text-[#f5f5f5] relative font-['Plus_Jakarta_Sans',sans-serif] selection:bg-[#c5a059]/25 dark:selection:bg-[#d4af37]/35 selection:text-[#684c10] dark:selection:text-[#f7e7b4] transition-colors duration-300">
       {/* Background Parallax and Ambient Golden Glows */}
       <ParallaxBackground />
 
@@ -137,17 +137,17 @@ export default function App() {
         </div>
 
         {/* Footer */}
-        <footer className="mt-2.5 pt-2.5 border-t border-[#c5a059]/20 text-center text-xs text-[#555555] flex flex-col sm:flex-row items-center justify-between gap-2 flex-shrink-0">
+        <footer className="mt-2.5 pt-2.5 border-t border-[#c5a059]/20 dark:border-[#d4af37]/20 text-center text-xs text-[#555555] dark:text-[#a0a0a0] flex flex-col sm:flex-row items-center justify-between gap-2 flex-shrink-0">
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#b89047]" />
-            <span className="font-mono text-[#444444] font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#b89047] dark:bg-[#d4af37]" />
+            <span className="font-mono text-[#444444] dark:text-[#cccccc] font-medium">
               Hrishabh Kumar &copy; {new Date().getFullYear()} — Entrepreneur & AI Engineer
             </span>
           </div>
-          <div className="flex items-center gap-4 text-[10px] font-mono text-[#666666]">
+          <div className="flex items-center gap-4 text-[10px] font-mono text-[#666666] dark:text-[#999999]">
             <span>Bangalore, India</span>
             <span>•</span>
-            <span className="text-[#8c6b23] uppercase tracking-wider font-bold">
+            <span className="text-[#8c6b23] dark:text-[#d4af37] uppercase tracking-wider font-bold">
               Selected View: {activeSection.toUpperCase()}
             </span>
           </div>
@@ -163,7 +163,7 @@ export default function App() {
             exit={{ opacity: 0, scale: 0.8, y: 10 }}
             onClick={scrollToTop}
             aria-label="Scroll back to top"
-            className="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-white/95 hover:bg-[#f7f5ee] text-[#b89047] shadow-xl shadow-[#c5a059]/20 border border-[#c5a059]/40 backdrop-blur-sm transition-all active:scale-90 flex items-center justify-center group cursor-pointer"
+            className="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-white/95 dark:bg-[#151515]/95 hover:bg-[#f7f5ee] dark:hover:bg-[#202020] text-[#b89047] dark:text-[#d4af37] shadow-xl shadow-[#c5a059]/20 dark:shadow-[#000000]/60 border border-[#c5a059]/40 dark:border-[#d4af37]/40 backdrop-blur-sm transition-all active:scale-90 flex items-center justify-center group cursor-pointer"
           >
             <ArrowUp className="w-5 h-5 group-hover:-translate-y-0.5 transition-transform" />
           </motion.button>
